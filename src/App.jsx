@@ -72,6 +72,15 @@ function WorkCard({ work, onOpen }) {
         <span className="card-arrow"><Icon name="arrow" size={19}/></span>
       </div>
     </button>
+    {work.links?.length > 0 && (
+      <div className="work-card-links">
+        {work.links.map(link => (
+          <a key={link.href} href={link.href} target="_blank" rel="noreferrer">
+            {link.label}<Icon name="arrow" size={12}/>
+          </a>
+        ))}
+      </div>
+    )}
   </article>
 }
 function ProjectDialog({ work, onClose }) {
@@ -86,13 +95,18 @@ function ProjectDialog({ work, onClose }) {
   return <div className="dialog-backdrop" onMouseDown={e => e.target === e.currentTarget && onClose()}>
     <section className="project-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
       <button className="dialog-close" onClick={onClose} aria-label="Close project details"><Icon name="close"/></button>
-      <ProjectVisual work={work}/>
-      <div className="dialog-body">
-        <span className="eyebrow">{work.categories.join(' / ')} · {work.status}</span>
-        <h2 id="dialog-title">{work.title}</h2><p className="dialog-role">{work.role}</p>
-        <p className="dialog-summary">{work.summary}</p>
-        {work.highlights?.length > 0 && <div className="dialog-highlights"><h3>Project focus</h3><ul>{work.highlights.map(x => <li key={x}>{x}</li>)}</ul></div>}
-        <div className="tag-list">{work.tags.map(tag => <span key={tag}>{tag}</span>)}</div>
+      <div className="dialog-scroll">
+        <ProjectVisual work={work}/>
+        <div className="dialog-body">
+          <span className="eyebrow">{work.categories.join(' / ')} · {work.status}</span>
+          <h2 id="dialog-title">{work.title}</h2><p className="dialog-role">{work.role}</p>
+          <p className="dialog-summary">{work.summary}</p>
+          {work.highlights?.length > 0 && <div className="dialog-highlights"><h3>Project focus</h3><ul>{work.highlights.map(x => <li key={x}>{x}</li>)}</ul></div>}
+          <div className="tag-list">{work.tags.map(tag => <span key={tag}>{tag}</span>)}</div>
+        </div>
+      </div>
+      <div className="dialog-footer">
+        <span className="dialog-footer-label">Visit project</span>
         <div className="dialog-links">{work.links.map(link => <a key={link.href} href={link.href} target="_blank" rel="noreferrer">{link.label}<Icon name="arrow" size={15}/></a>)}</div>
       </div>
     </section>
