@@ -23,22 +23,23 @@ npm run build
 
 ## 諮詢表單
 
-表單送到同源 `/api/contact`（Cloudflare Pages Function）。收件信箱只存在環境變數，不會出現在前端原始碼。
+前端表單直接 POST 至 [FormSubmit](https://formsubmit.co)（`src/App.jsx` 內有預設 endpoint）；建置時若要換端點可設 `VITE_FORM_ENDPOINT`。
 
-1. 本機：在 `.dev.vars` 設定 `CONTACT_EMAIL`
-2. Cloudflare Pages：Settings → Environment variables（Production / Preview）加入 `CONTACT_EMAIL`
-3. 第一次透過 FormSubmit 轉寄時，收件信箱會收到啟動確認信，點過之後才會開始轉寄
+## Cloudflare Pages（Git 自動部署）
 
-可選 `RESEND_API_KEY`：有設定時改走 Resend。
+不使用 GitHub Actions。在 [Cloudflare Dashboard](https://dash.cloudflare.com/) 將專案 **`cclee-portfolio`** 連到 GitHub repo **`rdcc1007-v/MyPortfolio`**，之後 push `main` 即由 Pages 自動建置部署。
 
-## Cloudflare Pages
+建議設定：
 
-- 專案名稱：`cclee-portfolio`
-- Build command：`npm run build`
-- Output directory：`dist`
-- `main` 推送後由 GitHub Actions 自動部署（`.github/workflows/deploy.yml`）  
-  需在 repo **Settings → Secrets** 加入 `CLOUDFLARE_API_TOKEN`（Cloudflare API Token，需含 Pages 寫入權限）；`CLOUDFLARE_ACCOUNT_ID` 已設定  
-  或改在 [Cloudflare Pages](https://dash.cloudflare.com/) 將 `cclee-portfolio` 連到本 repo（可省去 Actions）
+| 項目 | 值 |
+|------|-----|
+| Production branch | `main` |
+| Build command | `npm run build` |
+| Build output directory | `dist` |
+| Root directory | `/`（repo 根目錄） |
+| Node version | 22（或依 `.node-version`） |
+
+首次連線需在 Cloudflare 授權 GitHub，並選定上述 repository。
 
 ## 內容編輯
 
