@@ -112,6 +112,10 @@ function ContactForm() {
         service: String(data.get('service') || '').trim(),
         message: String(data.get('message') || '').trim(),
         gotcha: String(data.get('_gotcha') || ''),
+        _subject: `【My Portfolio 洽詢】${String(data.get('service') || '一般')} · ${String(data.get('name') || '').trim()}`,
+        _replyto: String(data.get('email') || '').trim(),
+        _template: 'table',
+        _captcha: 'false',
       }
       const res = await fetch(ENDPOINT, {
         method: 'POST',
@@ -119,6 +123,8 @@ function ContactForm() {
         body: JSON.stringify(payload),
       })
       if (!res.ok) throw new Error()
+      const body = await res.json().catch(() => ({}))
+      if (body && (body.success === 'false' || body.success === false || body.ok === false)) throw new Error()
       form.reset(); setState('done')
     } catch { setState('error') }
   }
