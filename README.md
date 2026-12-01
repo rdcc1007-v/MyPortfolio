@@ -3,7 +3,8 @@
 CC 的個人作品集。Stack：React 19 + Vite 6 + Tailwind CSS 4，部署於 Cloudflare Pages。
 
 - GitHub：https://github.com/rdcc1007-v/MyPortfolio  
-- 正式網址：https://cc-portfolio-eif.pages.dev（`cc-portfolio.pages.dev` 若仍指向舊站，須在 Cloudflare 調整專案網域）
+- 正式網址（現況）：https://cc-portfolio-eif.pages.dev  
+- 目標網址：https://cc-portfolio.pages.dev（目前仍顯示舊站「CC Lim」，**不在**你現在 Wrangler 登入的這個 Cloudflare 帳號底下）
 
 ## 本機開發
 
@@ -33,7 +34,13 @@ npm run build
 
 ## Cloudflare Pages
 
-- 專案名稱：`cc-portfolio`（對應 `cc-portfolio.pages.dev`）
+- 專案名稱：`cc-portfolio`（建立時若 `cc-portfolio.pages.dev` 已被占用，會變成 `cc-portfolio-xxxx.pages.dev`）
+
+### 收回 `cc-portfolio.pages.dev`
+
+1. 登入 [Cloudflare Dashboard](https://dash.cloudflare.com)（若有多個帳號請逐一檢查右上角切換）。
+2. **Workers & Pages** → 找到預設網域是 `cc-portfolio.pages.dev`、內容為舊「CC Lim」的專案 → **Delete project**。
+3. 在本機執行：`./scripts/reclaim-cc-portfolio-subdomain.sh`（會重建 `cc-portfolio` 並部署新版本）。
 - Build command：`npm run build`
 - Output directory：`dist`
 - `main` 推送後由 GitHub Actions 自動部署（`.github/workflows/deploy.yml`）  
