@@ -2,7 +2,8 @@
 
 CC 的個人作品集。Stack：React 19 + Vite 6 + Tailwind CSS 4，部署於 Cloudflare Pages。
 
-正式網址：https://cc-portfolio.pages.dev
+- GitHub：https://github.com/rdcc1007-v/MyPortfolio  
+- 正式網址：https://cc-portfolio-eif.pages.dev（`cc-portfolio.pages.dev` 若仍指向舊站，須在 Cloudflare 調整專案網域）
 
 ## 本機開發
 
@@ -35,7 +36,9 @@ npm run build
 - 專案名稱：`cc-portfolio`（對應 `cc-portfolio.pages.dev`）
 - Build command：`npm run build`
 - Output directory：`dist`
-- `main` 推送後由 GitHub Actions 自動部署（`.github/workflows/deploy.yml`）
+- `main` 推送後由 GitHub Actions 自動部署（`.github/workflows/deploy.yml`）  
+  需在 repo **Settings → Secrets** 加入 `CLOUDFLARE_API_TOKEN`（Cloudflare API Token，需含 Pages 寫入權限）；`CLOUDFLARE_ACCOUNT_ID` 已設定  
+  或改在 [Cloudflare Pages](https://dash.cloudflare.com/) 將 `cc-portfolio` 連到本 repo（可省去 Actions）
 
 ## 內容編輯
 
