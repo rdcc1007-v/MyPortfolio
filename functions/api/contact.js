@@ -54,6 +54,8 @@ async function sendWithFormSubmit(env, { name, email, service, message }) {
       headers: {
         Accept: 'application/json',
         'Content-Type': 'application/json',
+        Referer: 'https://cclee-portfolio.pages.dev/',
+        Origin: 'https://cclee-portfolio.pages.dev',
       },
       body: JSON.stringify({
         name,
