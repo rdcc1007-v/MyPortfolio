@@ -1,0 +1,28 @@
+---
+description: MyPortfolio 部署方式 — Cloudflare Pages Git 整合，禁止預設加 GitHub Actions
+alwaysApply: true
+---
+
+# MyPortfolio 部署（CC 慣用方式）
+
+**不要**為此專案新增或建議 **GitHub Actions**（`.github/workflows/`）作為預設部署管線，除非 CC **明確要求** Actions。
+
+## 慣用流程
+
+- **Cloudflare Pages** 在 Dashboard 直接連 **GitHub** repo：`rdcc1007-v/MyPortfolio`
+- **Production branch**：`main`
+- **Build command**：`npm run build`
+- **Output directory**：`dist`
+- **Node**：22（`.node-version`）
+- Pages 專案名稱：**`cclee-portfolio`**
+- 上線網址：**https://cclee-portfolio.pages.dev**
+- 變更推上 `main` 後由 Cloudflare 自動建置與部署
+
+## 僅在需要時才用
+
+- 手動備援：`npx wrangler pages deploy dist --project-name=cclee-portfolio`（CC 要求或 Git 整合故障時）
+- 勿為了部署而新增 `CLOUDFLARE_API_TOKEN` GitHub Secrets 或 wrangler Action workflow，除非 CC 明確要改為 CI 部署
+
+## 說明文件
+
+部署說明以 `README.md`「Cloudflare Pages（Git 自動部署）」為準。
