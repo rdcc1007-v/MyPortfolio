@@ -1,3 +1,4 @@
+// Contact form posts directly to FormSubmit (VITE_FORM_ENDPOINT build)
 import { useEffect, useMemo, useState } from 'react'
 import { profile, works, lab, services } from './data.js'
 
