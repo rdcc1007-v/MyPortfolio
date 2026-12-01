@@ -10,7 +10,7 @@ export const profile = {
   ],
   social: [
     { label: 'GitHub', href: 'https://github.com/rdcc1007-v' },
-    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/your-account' },
+    { label: 'LinkedIn', href: 'https://tw.linkedin.com/in/cc-li-516631119' },
   ],
 }
 
