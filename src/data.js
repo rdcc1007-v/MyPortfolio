@@ -92,7 +92,7 @@ export const works = [
 
 export const lab = [
   { title: '今天吃什麼 What2Eat', desc: '不知道吃什麼，就讓轉盤決定。低壓力的決策小工具原型。', status: 'Prototype', href: 'https://what2eat-web.pages.dev/' },
-  { title: 'music-room', desc: '和喜歡的人，同步聽同一首歌。', status: 'Login required', href: 'https://fm.dreamdiary.workers.dev/' },
+  { title: '我們的語言 UnMe', desc: '和喜歡的人，同步聽同一首歌。', status: 'Login required', href: 'https://unme-app.pages.dev/' },
 ]
 
 export const services = ['前端網頁設計', '網站建置諮詢顧問', 'AI 諮詢顧問', '客製化軟體開發']
