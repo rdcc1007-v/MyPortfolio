@@ -72,7 +72,7 @@ MyPortfolio/
 實作時新增／修改：
 
 - `src/App.jsx`：加入 `#services` 區塊（方案卡 + 流程 + FAQ），導覽錨點 `#services`
-- `src/data/services-plans.js`：五方案文案、範例連結、按鈕文案（與洽詢主題分離）
+- `src/data/services-plans.js`：四方案文案、範例連結、按鈕文案（與洽詢主題分離）
 - `src/components/PricingCard.jsx`（可選）：單一方案卡
 - `src/components/InquiryForm.jsx`：引導式表單（取代或包裝 `ContactForm`）
 - `src/index.css`：新增 `.services-*`、`.pricing-*`、`.inquiry-*`（延伸現有 token，不引入新色系）
@@ -130,7 +130,7 @@ MyPortfolio/
 ### 2.5 服務區塊 UI 建議（對齊現有語言）
 
 - 方案卡：白／paper 底 + `1px solid #20211f25`，**避免**厚重陰影；價格用 display 字級，說明用 13px / line-height 1.9。
-- 卡片網格：桌機版上排 3 張、下排 2 張置中；手機版單欄垂直排列。
+- 卡片網格：桌機版 2×2 四張卡片；手機版單欄垂直排列。
 - CTA：主按鈕用 `.button.button-dark`，次要用 `.text-link` 或框線圓箭頭（同 `.card-arrow` 語彙）。
 - 編號：方案可用 `01 / 一頁式網站` 格式 eyebrow，與 Works / Playground 一致。
 
@@ -144,7 +144,7 @@ MyPortfolio/
 
 ### 3.1 目標功能摘要
 
-1. 首頁 **服務方案區塊**（`#services`）：服務說明、五方案／報價區、每方案 CTA；位置在作品集區塊之後、聯絡表單之前。  
+1. 首頁 **服務方案區塊**（`#services`）：服務說明、四方案／報價區、每方案 CTA；位置在作品集區塊之後、聯絡表單之前。  
 2. **Navbar** 新增 **服務方案** 錨點（與 Works 等同層級），平滑捲動至 `#services`。  
 3. **作品 → 服務過渡區**：作品卡服務標籤 + 過渡文案（見 §3.8），由作品接到服務區塊。  
 4. **洽詢表單**：引導式需求評估 + **方案卡按鈕帶入對應方案**（捲動至表單、自動選好方案、需求說明帶入預設範本）；沿用現有 **FormSubmit** 寄信（無後端；免費方案支援附件）。
@@ -160,7 +160,7 @@ MyPortfolio/
 | `src/App.jsx` | 修改：加入 `#services` 區塊（方案卡 + 流程 + FAQ），導覽加「服務方案」錨點 |
 | `src/components/PricingCard.jsx` | 單一方案卡（可選） |
 | `src/components/InquiryForm.jsx` | 引導式表單（取代或包裝 `ContactForm`） |
-| `src/data/services-plans.js` | **五方案文案、範例連結、按鈕文案**（與洽詢主題分離） |
+| `src/data/services-plans.js` | **四方案文案、範例連結、按鈕文案**（與洽詢主題分離） |
 | `src/data.js` | 保留；建議將 `export const services` **重新命名** 為 `contactTopics` 等，避免與服務方案語意衝突 |
 
 **不新增**：`public/_redirects`、`src/pages/`、`src/components/Layout.jsx`、`src/components/Header.jsx`、`src/components/Footer.jsx`、`src/components/ServicesCtaBanner.jsx`——不拆路由、不拆頁，沿用現有單頁結構。
@@ -177,7 +177,7 @@ MyPortfolio/
 |------|------|
 | `package.json` | 不新增路由依賴（維持現有依賴） |
 | `index.html` | 不更動（單頁錨點，無需路由設定） |
-| `src/index.css` | 新增 `.services-*`、`.pricing-*`、`.inquiry-*`（**延伸現有 token，不引入新色系**）；方案卡網格：桌機上排 3 張、下排 2 張置中，手機單欄 |
+| `src/index.css` | 新增 `.services-*`、`.pricing-*`、`.inquiry-*`（**延伸現有 token，不引入新色系**）；方案卡網格：桌機 2×2，手機單欄 |
 | `.env.example` | `VITE_FORM_ENDPOINT` 已存在，不新增變數；附件以 multipart/form-data 送出 |
 | `README.md` | 補 `#services` 區塊、FormSubmit、環境變數說明 |
 | `vite.config.js` | 無需為 FormSubmit 加 proxy（瀏覽器直連 `formsubmit.co`） |
@@ -195,7 +195,7 @@ MyPortfolio/
 頁面順序：作品區 → 過渡區（§3.8）→ 服務區塊 → 聯絡表單；表單第一題為已選方案（由方案卡帶入），不以開放式需求提問開場。
 
 1. **區塊標題** — eyebrow：`SERVICES & PRICING`；標題呼應現有句型（display + em 行）。  
-2. **五方案卡**（`id="plans"`）— 方案名稱、適合對象、包含項目、價格「專案報價」、交付期程、範例連結；桌機上排 3 張、下排 2 張置中，手機單欄。  
+2. **四方案卡**（`id="plans"`）— 方案名稱、適合對象、包含項目、價格「專案報價」、交付期程、範例連結；桌機 2×2，手機單欄。  
 3. **服務範圍** — 對應現有 `data.js` 四項洽詢主題，可擴寫為段落 + 子服務列表。  
 4. **流程** — 簡化版 approach（洽談 → 評估 → 設計開發 → 交付）。  
 5. **常見問題** — 對應 BLUEPRINT §6（所有權、費用、微調、維護範圍、素材準備）。  
@@ -215,7 +215,7 @@ MyPortfolio/
 
 **資料**
 
-- 五方案靜態內容放 `src/data/services-plans.js`，方便 CC 只改資料不改版。
+- 四方案靜態內容放 `src/data/services-plans.js`，方便 CC 只改資料不改版。
 
 ---
 
@@ -266,7 +266,7 @@ MyPortfolio/
 #### 目標
 
 - **引導式**：2～4 步（例如：選方案 → 專案類型 → 預算／時程 → 聯絡方式與需求描述）。  
-- **自動帶入方案**：點方案卡按鈕 → 平滑捲動至下方聯絡表單，自動選好對應方案，需求說明 textarea 自動帶入預設範本（例如「您好，我想諮詢【官方無障礙網站】的建置服務，預計需求如下：」）；若使用者已輸入文字，則不覆蓋。  
+- **自動帶入方案**：點方案卡按鈕 → 平滑捲動至下方聯絡表單，自動選好對應方案，需求說明 textarea 自動帶入預設範本（例如「您好，我想諮詢【客製化多頁網站】的建置服務，預計需求如下：」）；若使用者已輸入文字，則不覆蓋。  
 - **FormSubmit**：沿用現有端點（`VITE_FORM_ENDPOINT`，預設 `https://formsubmit.co/ajax/{email}`）；附件以 multipart/form-data 送出（10 MB 上限，檔案隨信寄出、不留存）。`_autoresponse` 與附件在 `/ajax/` JSON 送出時的行為，列為實作時驗證項目。
 
 #### 建議欄位映射（寄到信箱）
@@ -283,7 +283,7 @@ MyPortfolio/
 | 送出後導向 | `_next` | 非 AJAX 送出時導向感謝頁；AJAX 送出時顯示同頁成功訊息 |
 | 蜜罐 | `_honey` | 防 spam |
 | 附件 | multipart/form-data | 檔案隨信寄出，10 MB 上限，不留存 |
-| 想諮詢的方案 | `plan` | 下拉選單：五方案名稱＋「其他需求 / 尚未決定」；由方案卡按鈕自動帶入 |
+| 想諮詢的方案 | `plan` | 下拉選單：四方案名稱＋「其他需求 / 尚未決定」；由方案卡按鈕自動帶入 |
 | 自訂 | `service_type`、`budget`、`timeline` | 一般欄位名，隨信寄出 |
 
 #### 方案帶入流程
@@ -355,10 +355,10 @@ flowchart LR
 | 階段 | 內容 | 風險 |
 |------|------|------|
 | **P0** | `#services` 區塊骨架 + `services-plans.js` + 導覽「服務方案」錨點 | 錨點 id 與現有 section 衝突需檢查 |
-| **P1** | 五方案卡 + 範例連結 + 卡片網格樣式（桌機 3+2 置中、手機單欄） | 範例連結需逐一確認可開 |
+| **P1** | 四方案卡 + 範例連結 + 卡片網格樣式（桌機 2×2、手機單欄） | 範例連結需逐一確認可開 |
 | **P2** | `InquiryForm` + FormSubmit + 附件欄位 + 方案連動（捲動、自動選方案、範本文字、不覆蓋） | `/ajax/` JSON 送出時附件與 `_autoresponse` 行為需驗證 |
 | **P3** | FAQ + Hero 定位文案 + 作品服務標籤 + 過渡區 | — |
-| **P4** | README、無障礙與手機 QA | — |
+| **P4** | README、手機版 QA | — |
 
 ---
 
@@ -395,4 +395,4 @@ flowchart LR
 
 ---
 
-*文件版本：1.1（2026-12-09 修訂：依 CC 提供的 Google AI brief——五方案、首頁 #services 區塊、FormSubmit；展示優先、作品對應方案、FAQ）· 僅規劃，不含程式實作。*
+*文件版本：1.2（2026-12-09 修訂：移除官方無障礙網站方案（CC：太複雜，不做），五方案改為四方案；v1.1 依 CC 提供的 Google AI brief——五方案、首頁 #services 區塊、FormSubmit；展示優先、作品對應方案、FAQ）· 僅規劃，不含程式實作。*
