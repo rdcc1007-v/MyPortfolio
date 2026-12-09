@@ -2,7 +2,7 @@
 
 > **專案**：cclee-portfolio（`rdcc1007-v/MyPortfolio`）  
 > **正式網址**：https://cclee-portfolio.pages.dev  
-> **文件目的**：為新增 `/services`（服務與方案）與引導式洽詢表單提供整合藍圖。  
+> **文件目的**：為首頁新增 `#services` 服務方案區塊與引導式洽詢表單提供整合藍圖。  
 > **狀態**：規劃階段 — **尚未實作任何程式變更**（本文件除外）。
 
 ---
@@ -63,28 +63,25 @@ MyPortfolio/
 - **`html` 設定**：`scroll-behavior: smooth`、`scroll-padding-top: 90px`（配合 sticky header）。
 - **深連結**：僅支援 hash（如 `#contact`），**不支援** `/services` 這類 path。
 
-### 1.3 新增 `/services` 時的路由策略（建議）
+### 1.3 服務區塊做法：首頁錨點，不另開路由
 
-要在 Cloudflare Pages 上正確處理 **直接開啟** `https://cclee-portfolio.pages.dev/services` 與瀏覽器重新整理，需引入 **client-side routing + SPA fallback**：
+服務方案做在首頁，位置在作品集區塊之後、聯絡表單之前，以錨點 `#services` 定位；導覽列加「服務方案」錨點連結，平滑捲動前往（現有 `scroll-behavior: smooth` 已支援）。
 
-| 方案 | 作法 | 優點 | 注意 |
-|------|------|------|------|
-| **A（建議）** | 安裝 `react-router-dom`，`main.jsx` 包 `<BrowserRouter>`，`App` 拆為 `HomePage` + `ServicesPage` | 與現有 React 一致、易帶 query（套餐 id） | 需 `public/_redirects` 或 Pages `_routes.json`：`/* /index.html 200` |
-| B | 維持單頁，Services 改為 `#services` 大區塊 | 改動最小 | **不符合**「獨立 `/services` URL」需求 |
-| C | Vite MPA 第二入口 `services.html` | 無 router | 兩套殼層、Header 重複，不利維護 |
+**不採用**：`react-router-dom`、獨立 `/services` 路由、`public/_redirects` SPA fallback、拆 `HomePage` / `ServicesPage`。單頁錨點已足夠，且改動最小、無 404 風險（無 client-side 路由，就沒有直接開啟子路徑的問題）。
 
-**建議採用方案 A**，並在規劃實作時新增：
+實作時新增／修改：
 
-- `public/_redirects`（內容：`/* /index.html 200`）或 Cloudflare Pages 等效 SPA 規則  
-- `src/pages/HomePage.jsx`（現有首頁區塊搬移）  
-- `src/pages/ServicesPage.jsx`（服務與方案）  
-- `src/components/Layout.jsx`（共用 `Header`、`Footer`）
+- `src/App.jsx`：加入 `#services` 區塊（方案卡 + 流程 + FAQ），導覽錨點 `#services`
+- `src/data/services-plans.js`：五方案文案、範例連結、按鈕文案（與洽詢主題分離）
+- `src/components/PricingCard.jsx`（可選）：單一方案卡
+- `src/components/InquiryForm.jsx`：引導式表單（取代或包裝 `ContactForm`）
+- `src/index.css`：新增 `.services-*`、`.pricing-*`、`.inquiry-*`（延伸現有 token，不引入新色系）
 
 ---
 
 ## 2. 視覺設計規範提取（融入「極簡高級質感」）
 
-以下 token 與 pattern 來自 `src/index.css` 的 `@theme` 與既有 class，**服務頁應複用同名 class 或延伸，避免另起一套視覺語言**。
+以下 token 與 pattern 來自 `src/index.css` 的 `@theme` 與既有 class，**服務區塊應複用同名 class 或延伸，避免另起一套視覺語言**。
 
 ### 2.1 色彩
 
@@ -97,7 +94,7 @@ MyPortfolio/
 | Lime 變體 | `#a8c83f`（`.lime-dot`）、`#91a66b`（availability 點）、`#7d963e`（連結 hover） | 點綴 |
 | 邊框 | `#20211f19` ~ `#20211f35`（約 10%–21% 黑） | header 底、區塊分隔、卡片 |
 | 區塊底色 | `#e9e9e1` | Approach 區、lab hover |
-| 作品視覺底 | 各 `#e5dff0` 等柔和色塊 | 僅作品卡；服務頁可用 **paper + 細線** 為主，少量 lime 點綴 |
+| 作品視覺底 | 各 `#e5dff0` 等柔和色塊 | 僅作品卡；服務區塊可用 **paper + 細線** 為主，少量 lime 點綴 |
 
 ### 2.2 字型
 
@@ -130,15 +127,16 @@ MyPortfolio/
 | 作品視覺 | `.project-visual` **無大圓角**；窗口 `.visual-window` 微傾斜 -4deg |
 | 動效 | `.reveal` 進場；`prefers-reduced-motion` 已降級 |
 
-### 2.5 服務頁 UI 建議（對齊現有語言）
+### 2.5 服務區塊 UI 建議（對齊現有語言）
 
 - 方案卡：白／paper 底 + `1px solid #20211f25`，**避免**厚重陰影；價格用 display 字級，說明用 13px / line-height 1.9。
+- 卡片網格：桌機版上排 3 張、下排 2 張置中；手機版單欄垂直排列。
 - CTA：主按鈕用 `.button.button-dark`，次要用 `.text-link` 或框線圓箭頭（同 `.card-arrow` 語彙）。
-- 編號：方案可用 `01 / STARTER` 格式 eyebrow，與 Works / Playground 一致。
+- 編號：方案可用 `01 / 一頁式網站` 格式 eyebrow，與 Works / Playground 一致。
 
 ### 2.6 圖示
 
-- 內嵌 SVG：`App.jsx` 內 `Icon` + `iconPaths`（stroke 1.6、arrow / arrowRight）。新頁應 **沿用同一 `Icon` 元件**（建議之後抽至 `src/components/Icon.jsx`）。
+- 內嵌 SVG：`App.jsx` 內 `Icon` + `iconPaths`（stroke 1.6、arrow / arrowRight）。服務區塊應 **沿用同一 `Icon` 元件**（建議之後抽至 `src/components/Icon.jsx`）。
 
 ---
 
@@ -146,10 +144,11 @@ MyPortfolio/
 
 ### 3.1 目標功能摘要
 
-1. 獨立 **`/services`**：服務說明、方案／報價區、每方案 CTA。  
-2. **Navbar** 新增 **Services**（與 Works 等同層級）。  
-3. **首頁底部**（contact 之前或 contact 內）**導流橫幅** → `/services` 或 `/services#plans`。  
-4. **洽詢表單**：引導式需求評估 + **從方案自動帶入套餐名稱**；寄信改 **Web3Forms**（無後端）。
+1. 首頁 **服務方案區塊**（`#services`）：服務說明、五方案／報價區、每方案 CTA；位置在作品集區塊之後、聯絡表單之前。  
+2. **Navbar** 新增 **服務方案** 錨點（與 Works 等同層級），平滑捲動至 `#services`。  
+3. **作品 → 服務過渡區**：作品卡服務標籤 + 過渡文案（見 §3.8），由作品接到服務區塊。  
+4. **洽詢表單**：引導式需求評估 + **方案卡按鈕帶入對應方案**（捲動至表單、自動選好方案、需求說明帶入預設範本）；沿用現有 **FormSubmit** 寄信（無後端；免費方案支援附件）。
+5. **首頁 Hero 服務定位**：一句話說明服務內容 + 連到 `#services` 的 CTA（見 §3.9）。
 
 ---
 
@@ -158,24 +157,17 @@ MyPortfolio/
 | 路徑 | 說明 |
 |------|------|
 | `INTEGRATION_PLAN.md` | 本規劃書（已建立） |
-| `public/_redirects` | SPA fallback（`/* /index.html 200`） |
-| `src/main.jsx` | 修改：包 `BrowserRouter` |
-| `src/App.jsx` | 修改：改為路由殼層 `<Routes>` |
-| `src/pages/HomePage.jsx` | 自現有 `App` 搬移 `#top`～contact 前內容 + 導流橫幅 |
-| `src/pages/ServicesPage.jsx` | 服務與方案主頁 |
-| `src/components/Layout.jsx` | `Header` + `children` + `Footer` |
-| `src/components/Header.jsx` | 自 `App.jsx` 抽出；nav 含 Services |
-| `src/components/Footer.jsx` | 自 `App.jsx` 抽出 |
-| `src/components/ServicesCtaBanner.jsx` | 首頁導流橫幅 |
+| `src/App.jsx` | 修改：加入 `#services` 區塊（方案卡 + 流程 + FAQ），導覽加「服務方案」錨點 |
 | `src/components/PricingCard.jsx` | 單一方案卡（可選） |
 | `src/components/InquiryForm.jsx` | 引導式表單（取代或包裝 `ContactForm`） |
-| `src/data/services-plans.js` | **方案文案、價格區間、功能列表**（與洽詢主題分離） |
-| `src/data.js` | 保留；建議將 `export const services` **重新命名** 為 `contactTopics` 等，避免與 Services 頁語意衝突 |
+| `src/data/services-plans.js` | **五方案文案、範例連結、按鈕文案**（與洽詢主題分離） |
+| `src/data.js` | 保留；建議將 `export const services` **重新命名** 為 `contactTopics` 等，避免與服務方案語意衝突 |
+
+**不新增**：`public/_redirects`、`src/pages/`、`src/components/Layout.jsx`、`src/components/Header.jsx`、`src/components/Footer.jsx`、`src/components/ServicesCtaBanner.jsx`——不拆路由、不拆頁，沿用現有單頁結構。
 
 可選（品質／維護）：
 
-- `src/components/Icon.jsx`、`Reveal.jsx`、`ProjectDialog.jsx` 等自 `App.jsx` 漸進拆分  
-- `src/hooks/usePlanFromUrl.js` — 解析 `?plan=`、`location.state`
+- `src/components/Icon.jsx`、`Reveal.jsx`、`ProjectDialog.jsx` 等自 `App.jsx` 漸進拆分
 
 ---
 
@@ -183,45 +175,51 @@ MyPortfolio/
 
 | 路徑 | 變更 |
 |------|------|
-| `package.json` | 新增依賴：`react-router-dom` |
-| `index.html` | 可為 `/services` 預留 title 由 React `document.title` 或 router 設定 |
-| `src/index.css` | 新增 `.services-*`、`.pricing-*`、`.inquiry-*`、`.services-cta-banner`（**延伸現有 token，不引入新色系**） |
-| `.env.example` | 新增 `VITE_WEB3FORMS_ACCESS_KEY=`；標註 FormSubmit 是否保留為 fallback |
-| `README.md` | 補 `/services`、Web3Forms、環境變數說明 |
-| `vite.config.js` | 無需為 Web3Forms 加 proxy（瀏覽器直連 `api.web3forms.com`） |
+| `package.json` | 不新增路由依賴（維持現有依賴） |
+| `index.html` | 不更動（單頁錨點，無需路由設定） |
+| `src/index.css` | 新增 `.services-*`、`.pricing-*`、`.inquiry-*`（**延伸現有 token，不引入新色系**）；方案卡網格：桌機上排 3 張、下排 2 張置中，手機單欄 |
+| `.env.example` | `VITE_FORM_ENDPOINT` 已存在，不新增變數；附件以 multipart/form-data 送出 |
+| `README.md` | 補 `#services` 區塊、FormSubmit、環境變數說明 |
+| `vite.config.js` | 無需為 FormSubmit 加 proxy（瀏覽器直連 `formsubmit.co`） |
 
-**暫不建議改動（除非日後下線 FormSubmit）**
+**暫不建議改動**
 
 - `functions/api/contact.js`、`vite.config.js` 內 `localContactApi` — 與新表單並存期可保留給本機除錯。
 
 ---
 
-### 3.4 如何新增 `/services` 頁面
+### 3.4 如何新增服務區塊
 
-**內容結構建議（ServicesPage）**
+**內容結構建議（ServicesSection，`#services`）**
 
-1. **Hero 子區** — eyebrow：`SERVICES & PRICING`；標題呼應現有句型（display + em 行）。  
-2. **服務範圍** — 對應現有 `data.js` 四項洽詢主題，可擴寫為段落 + 子服務列表。  
-3. **方案區**（`id="plans"`）— 2～4 張方案卡（名稱、適合對象、交付項目、價格「起」、時程參考）。  
+頁面順序：作品區 → 過渡區（§3.8）→ 服務區塊 → 聯絡表單；表單第一題為已選方案（由方案卡帶入），不以開放式需求提問開場。
+
+1. **區塊標題** — eyebrow：`SERVICES & PRICING`；標題呼應現有句型（display + em 行）。  
+2. **五方案卡**（`id="plans"`）— 方案名稱、適合對象、包含項目、價格「專案報價」、交付期程、範例連結；桌機上排 3 張、下排 2 張置中，手機單欄。  
+3. **服務範圍** — 對應現有 `data.js` 四項洽詢主題，可擴寫為段落 + 子服務列表。  
 4. **流程** — 簡化版 approach（洽談 → 評估 → 設計開發 → 交付）。  
-5. **底部 CTA** — 連到同頁 `#inquiry` 或首頁 `/#contact` 並帶 `plan` query。
+5. **常見問題** — 對應 BLUEPRINT §6（所有權、費用、微調、維護範圍、素材準備）。  
+6. **底部 CTA** — 連到同頁 `#contact` 聯絡表單。
 
-**路由**
+**錨點（無路由）**
 
 ```text
-/           → HomePage
-/services   → ServicesPage
-/services?plan=starter → ServicesPage（預選方案，捲動至表單）
-/#contact?plan=starter → HomePage 聯絡區（若表單留首頁）
+#work       → 作品區（現有）
+#approach   → Approach（現有）
+#playground → Playground（現有）
+#services   → 服務方案區塊（新增）
+#contact    → 聯絡表單（現有；方案由下拉選單選擇）
 ```
+
+方案卡按鈕不帶 URL query，直接以 state 帶入方案：點按鈕 → 平滑捲動至 `#contact` → 表單自動選好對應方案、需求說明帶入預設範本（見 §3.7）。
 
 **資料**
 
-- 方案靜態內容放 `src/data/services-plans.js`，方便 CC 只改資料不改版。
+- 五方案靜態內容放 `src/data/services-plans.js`，方便 CC 只改資料不改版。
 
 ---
 
-### 3.5 Navbar 新增 `Services`
+### 3.5 Navbar 新增「服務方案」
 
 **現況**（`Header` / `App.jsx` L44）：
 
@@ -233,35 +231,32 @@ MyPortfolio/
 
 | 標籤 | 連結 | 備註 |
 |------|------|------|
-| Works | `/` 或 `/#work` | 首頁錨點；在 Services 頁時用 `/#work` |
-| Approach | `/#approach` | 同上 |
-| Playground | `/#playground` | 同上 |
-| **Services** | **`/services`** | 新項目；建議放在 Playground 與 Contact 之間 |
-| Contact | `/#contact` 或 `/services#inquiry` | 可統一導向含表單的區塊 |
+| Works | `#work` | 現有錨點 |
+| Approach | `#approach` | 現有錨點 |
+| Playground | `#playground` | 現有錨點 |
+| **服務方案** | **`#services`** | 新項目；建議放在 Playground 與 Contact 之間 |
+| Contact | `#contact` | 現有錨點 |
 
 實作要點：
 
-- 使用 `react-router-dom` 的 `<Link to="/services">`。  
-- 從 Services 頁回首頁區塊：`to="/#work"` 或在 `HomePage` mount 時讀 `location.hash` 捲動。  
+- 沿用現有 `<a href="#services">` 錨點寫法，不引入 router；`scroll-behavior: smooth` 已設定，平滑捲動現成可用。
 - 手機版 `.nav.is-open` 點選後關閉選單（延續現有 `setMenuOpen(false)`）。
 
 ---
 
-### 3.6 首頁底部導流橫幅
+### 3.6 首頁導流：不另設橫幅，改由服務區塊本身承接
 
-**位置建議**：`#playground` 與 `#contact` 之間，或 contact 區上方獨立 strip。
+**決定**：不新增 `ServicesCtaBanner.jsx` 獨立導流橫幅。服務區塊已在首頁（作品區之後、聯絡表單之前），導流改由以下三處承接：
 
-**版型建議**（對齊現有元件）：
+- 首頁 Hero 服務定位 + 「查看服務與方案」CTA → `#services`（見 §3.9）。
+- 作品 → 服務過渡區（見 §3.8）。
+- 導覽列「服務方案」錨點（見 §3.5）。
 
-- 容器：`section-shell` + 淺底 `#e9e9e1` 或細框 paper 卡。  
-- 文案例：標題 display 一行 + 一句 muted 說明。  
-- CTA：`.button.button-dark`「查看服務與方案」→ `/services`；次 CTA `.text-link`「直接洽詢」→ `/#contact`。
-
-**元件**：`ServicesCtaBanner.jsx`，僅在 `HomePage` 引用。
+**順序**：作品區 → 過渡區 → 服務區塊 → `#contact`。
 
 ---
 
-### 3.7 洽詢表單升級（引導式 + 套餐帶入 + Web3Forms）
+### 3.7 洽詢表單升級（引導式 + 方案帶入 + FormSubmit）
 
 #### 現況
 
@@ -271,41 +266,48 @@ MyPortfolio/
 #### 目標
 
 - **引導式**：2～4 步（例如：選方案 → 專案類型 → 預算／時程 → 聯絡方式與需求描述）。  
-- **自動帶入套餐**：從 Services 頁方案卡 CTA 傳遞 `planId` / `planName`（URL query 或 `Link state`）。  
-- **Web3Forms**：`POST https://api.web3forms.com/submit`，body 含 `access_key`（僅 env，不進 git）。
+- **自動帶入方案**：點方案卡按鈕 → 平滑捲動至下方聯絡表單，自動選好對應方案，需求說明 textarea 自動帶入預設範本（例如「您好，我想諮詢【官方無障礙網站】的建置服務，預計需求如下：」）；若使用者已輸入文字，則不覆蓋。  
+- **FormSubmit**：沿用現有端點（`VITE_FORM_ENDPOINT`，預設 `https://formsubmit.co/ajax/{email}`）；附件以 multipart/form-data 送出（10 MB 上限，檔案隨信寄出、不留存）。`_autoresponse` 與附件在 `/ajax/` JSON 送出時的行為，列為實作時驗證項目。
 
 #### 建議欄位映射（寄到信箱）
 
-| 欄位 | Web3Forms key | 來源 |
-|------|----------------|------|
-| access_key | `access_key` | `import.meta.env.VITE_WEB3FORMS_ACCESS_KEY` |
+| 欄位 | FormSubmit key | 來源 |
+|------|---------------|------|
 | 姓名 | `name` | 步驟最後 |
 | Email | `email` | 步驟最後 |
-| 主旨 | `subject` | 模板：`【Portfolio 需求評估】{planName} · {name}` |
+| 主旨 | `_subject` | 模板：`【Portfolio 需求評估】{planName} · {name}` |
 | 內文 | `message` | 彙整：方案、洽詢主題、預算、時程、描述 |
-| 自訂 | `plan`、`service_type`、`budget`、`timeline` | Web3Forms 支援自訂欄位（會進 email） |
-| 蜜罐 | `botcheck` 或 Web3Forms honeypot 欄位 | 防 spam |
+| 回覆對象 | `_replyto` | 步驟最後的 Email |
+| 郵件版型 | `_template` | `table` |
+| 驗證 | `_captcha` | 沿用現有設定 |
+| 送出後導向 | `_next` | 非 AJAX 送出時導向感謝頁；AJAX 送出時顯示同頁成功訊息 |
+| 蜜罐 | `_honey` | 防 spam |
+| 附件 | multipart/form-data | 檔案隨信寄出，10 MB 上限，不留存 |
+| 想諮詢的方案 | `plan` | 下拉選單：五方案名稱＋「其他需求 / 尚未決定」；由方案卡按鈕自動帶入 |
+| 自訂 | `service_type`、`budget`、`timeline` | 一般欄位名，隨信寄出 |
 
-#### 套餐帶入流程
+#### 方案帶入流程
 
 ```mermaid
 flowchart LR
-  A[Services 方案卡 CTA] -->|"/services?plan=starter#inquiry"| B[ServicesPage]
-  B --> C[usePlanFromUrl 寫入 form state]
-  C --> D[步驟 1 顯示已選 Starter 可改]
-  D --> E[Submit Web3Forms]
-  A2[首頁橫幅 / Navbar Contact] -->|無 plan| F[表單方案下拉可選]
+  A[服務區塊方案卡按鈕] -->|捲動至 #contact| B[聯絡表單]
+  B --> C[自動選好對應方案]
+  C --> D[需求說明帶入預設範本]
+  D --> E[Submit FormSubmit]
+  A2[導覽列服務方案 / Hero CTA] -->|捲動至 #services| B2[服務區塊]
 ```
 
-- **單一真相**：`services-plans.js` 定義 `id`、`name`、`priceLabel`；CTA 只傳 `id`。  
-- **向後相容**：`/#contact` 仍可顯示精簡版表單或連到 `/services#inquiry`。
+- **單一真相**：`services-plans.js` 定義 `id`、`name`、`priceLabel`；CTA 只傳 `id`（state，非 URL query）。
+- **直接進表單**：不經方案卡進表單時，方案下拉選單可自行選擇（預設「其他需求 / 尚未決定」）。
 
-#### 與 FormSubmit 的關係（建議）
+#### 表單端點（決定）
+
+洽詢表單沿用現有 FormSubmit。原因：FormSubmit 免費方案支援附件（multipart/form-data，10 MB 上限，檔案隨信寄出、不留存），且現有表單已完成啟用並驗證收信，沿用可減少變動。
 
 | 階段 | 策略 |
 |------|------|
-| 實作期 | 以 Web3Forms 為唯一上線端點；`VITE_FORM_ENDPOINT` 保留一版 fallback（feature flag） |
-| 驗收後 | README 改為 Web3Forms；FormSubmit 預設 URL 可自 `App.jsx` 移除 |
+| 實作期 | 以 FormSubmit 為唯一上線端點；`VITE_FORM_ENDPOINT` 沿用現有設定 |
+| 驗收後 | README 維持 FormSubmit 說明；不新增其他表單服務相關設定 |
 
 #### UX 要點
 
@@ -315,25 +317,58 @@ flowchart LR
 
 ---
 
+### 3.8 作品 → 服務過渡區與作品服務標籤
+
+**目的**：作品區目前讀起來是「做過哪些網站」，需要一句話把作品接到服務，讓人知道這些做法也可以用在自己的網站上。
+
+**位置**：首頁，作品區之後、服務區塊（`#services`）之前。
+
+**過渡文案方向**：「你看到的這些作品，背後就是可以為你做的服務。」語氣維持內斂，以作品本身說話，不使用直白叫賣字句。
+
+**作品服務標籤**：每張作品卡加一個小標籤，對應到方案；點標籤捲動至首頁 `#services` 對應方案卡。
+
+| 作品 | 服務標籤 | 對應方案 |
+|------|---------|---------|
+| 夢境日記 | 形象官網 + App | 自適應網站 |
+| 讀到這裡 | 形象官網 + Web App | 客製化多頁網站 |
+| What2Eat | 一頁式工具型網站 | 一頁式網站 |
+| iTally | 帳號系統、資料庫、後台 | 前後端上稿系統 |
+| 2s-App | 會員同步 | 前後端上稿系統 |
+| UnMe | 即時互動 | 前後端上稿系統 |
+| Potti | 遊戲化互動 | 客製化多頁網站 |
+| iNote | 雲端同步筆記 | 前後端上稿系統 |
+| iFit | 飲食紀錄、食物資料庫 | 前後端上稿系統 |
+| NOUS | 互動測驗遊戲 | 客製化多頁網站 |
+
+### 3.9 首頁 Hero 服務定位
+
+**目的**：首頁目前看不出提供網站建置服務；加一句話定位，讓人一眼知道可以找她做什麼。
+
+**文案**：沿用 BLUEPRINT 服務區塊標題的定位句，首頁版本：「為個人品牌與中小商家打造獨立官網。」CTA：「查看服務與方案」→ `#services`。
+
+**位置**：首頁 Hero 副標之後，不更動現有 Hero 主標與版式。
+
+---
+
 ## 4. 實作階段建議（供排程）
 
 | 階段 | 內容 | 風險 |
 |------|------|------|
-| **P0** | `react-router-dom` + `_redirects` + Layout 抽離 | Pages SPA 設定錯誤會 404 |
-| **P1** | `ServicesPage` + `services-plans.js` + 樣式 | 內容量未完成可先 placeholder |
-| **P2** | Header Services、Home CTA 橫幅 | 導覽 hash 與 path 混用需測試 |
-| **P3** | `InquiryForm` + Web3Forms + plan query | Access key 僅能放 CF Pages env |
-| **P4** | 拆 `App.jsx`、README、無障礙與手機 QA | — |
+| **P0** | `#services` 區塊骨架 + `services-plans.js` + 導覽「服務方案」錨點 | 錨點 id 與現有 section 衝突需檢查 |
+| **P1** | 五方案卡 + 範例連結 + 卡片網格樣式（桌機 3+2 置中、手機單欄） | 範例連結需逐一確認可開 |
+| **P2** | `InquiryForm` + FormSubmit + 附件欄位 + 方案連動（捲動、自動選方案、範本文字、不覆蓋） | `/ajax/` JSON 送出時附件與 `_autoresponse` 行為需驗證 |
+| **P3** | FAQ + Hero 定位文案 + 作品服務標籤 + 過渡區 | — |
+| **P4** | README、無障礙與手機 QA | — |
 
 ---
 
-## 5. 部署與環境變數（Web3Forms）
+## 5. 部署與環境變數（FormSubmit）
 
 | 變數 | 環境 | 說明 |
 |------|------|------|
-| `VITE_WEB3FORMS_ACCESS_KEY` | Cloudflare Pages Production / Preview | Web3Forms 後台取得；**必須** VITE_ 前綴才會進 client bundle |
+| `VITE_FORM_ENDPOINT` | 選填 | 已存在；未設定時使用 `App.jsx` 內建預設 URL；瀏覽器直連 `formsubmit.co` |
 | `VITE_CONTACT_EMAIL` | 選填 | 延續顯示 mailto |
-| `CONTACT_EMAIL` | 僅本機 / 舊 Function | 與 Web3Forms 無關 |
+| `CONTACT_EMAIL` | 僅本機 / 舊 Function | 與新表單無關；舊 Function 保留本機除錯用 |
 
 部署流程不變：push `main` → Cloudflare Pages Git 建置（見 `.cursor/rules/cloudflare-pages-deploy.mdc`）。
 
@@ -341,10 +376,10 @@ flowchart LR
 
 ## 6. 驗收檢查清單（實作完成後）
 
-- [ ] 直接開啟 `/services` 與重新整理不 404  
+- [ ] 點導覽「服務方案」平滑捲動到 `#services`，重新整理不 404  
 - [ ] Navbar 五項導覽在 desktop / mobile 正常  
-- [ ] 方案 CTA 開啟表單且 **預選套餐正確**  
-- [ ] Web3Forms 送信成功、信箱收到完整欄位  
+- [ ] 方案卡按鈕捲動到表單且 **自動選好方案、帶入範本文字**；已輸入文字不被覆蓋  
+- [ ] FormSubmit 送信成功、信箱收到完整欄位（含附件）
 - [ ] 視覺與首頁同一 paper / ink / lime 語言，無突兀圓角或新字體  
 - [ ] Lighthouse 與鍵盤操作（Esc 關閉 dialog 等）無退化  
 
@@ -355,9 +390,9 @@ flowchart LR
 | 名稱 | 現有 | 建議未來 |
 |------|------|----------|
 | `services` in `data.js` | 洽詢表單 radio 四選項 | 重新命名 `contactTopics` |
-| Services 頁 | 不存在 | `/services` + `services-plans.js` |
+| 服務區塊 | 不存在 | 首頁 `#services` 區塊 + `services-plans.js` |
 | `services` npm 腳本 | `npm run build` 等 | 不變 |
 
 ---
 
-*文件版本：1.0 · 僅規劃，不含程式實作。*
+*文件版本：1.1（2026-12-09 修訂：依 CC 提供的 Google AI brief——五方案、首頁 #services 區塊、FormSubmit；展示優先、作品對應方案、FAQ）· 僅規劃，不含程式實作。*
