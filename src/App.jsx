@@ -1,8 +1,8 @@
-// Contact form posts directly to FormSubmit (VITE_FORM_ENDPOINT build)
+// Contact form posts to the site's own /api/contact (VITE_FORM_ENDPOINT build override)
 import { useEffect, useMemo, useState } from 'react'
 import { profile, works, lab, services } from './data.js'
 
-const ENDPOINT = import.meta.env.VITE_FORM_ENDPOINT || 'https://formsubmit.co/ajax/26b52221e761f3f8bc49ac2ca9e1a348'
+const ENDPOINT = import.meta.env.VITE_FORM_ENDPOINT || '/api/contact'
 const EMAIL = import.meta.env.VITE_CONTACT_EMAIL
 
 const iconPaths = {

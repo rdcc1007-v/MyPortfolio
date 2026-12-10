@@ -26,7 +26,7 @@ async function sendWithResend(env, { name, email, service, message }) {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      from: 'CC Portfolio <onboarding@resend.dev>',
+      from: 'CC Portfolio <noreply@cclee-studio.com>',
       to: [env.CONTACT_EMAIL],
       reply_to: email,
       subject: `【My Portfolio 洽詢】${service || '一般'} · ${name}`,
