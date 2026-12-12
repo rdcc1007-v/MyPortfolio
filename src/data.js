@@ -10,7 +10,7 @@ export const profile = {
   ],
   social: [
     { label: 'GitHub', href: 'https://github.com/rdcc1007-v' },
-    { label: 'LinkedIn', href: 'https://tw.linkedin.com/in/cc-li-516631119' },
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/cc-lee-516631119/' },
   ],
 }
 
@@ -28,7 +28,7 @@ export const about = {
   links: [
     { label: 'GitHub', desc: '程式碼、實驗與開源專案', href: 'https://github.com/rdcc1007-v' },
     { label: 'Website', desc: 'CC Digital Studio 作品集官網', href: 'https://cclee-portfolio.pages.dev' },
-    { label: 'LinkedIn', desc: '經歷與職涯紀錄', href: 'https://tw.linkedin.com/in/cc-li-516631119' },
+    { label: 'LinkedIn', desc: '經歷與職涯紀錄', href: 'https://www.linkedin.com/in/cc-lee-516631119/' },
   ],
   hats: [
     { title: 'UI / UX Designer', icon: 'grid', desc: '使用者研究、資訊架構、流程與 Wireframe、視覺與設計系統。讓產品好看，更重要的是好用、好維護。' },
