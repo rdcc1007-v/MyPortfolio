@@ -44,4 +44,5 @@ npm run build
 ## 內容編輯
 
 - `src/data.js`：個人介紹、作品、分類、Lab、服務項目與外部連結
+- `src/data.js` 的 `about`：`/profile` 頁的文案、角色、流程、合作模式、工具與 GitHub / Website / LinkedIn 連結
 - 作品分類：`categories: ['app', 'web', 'solution']`

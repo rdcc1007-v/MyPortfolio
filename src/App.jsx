@@ -1,6 +1,6 @@
 // Contact form posts to the site's own /api/contact (VITE_FORM_ENDPOINT build override)
 import { useEffect, useMemo, useState } from 'react'
-import { profile, works, lab, services } from './data.js'
+import { profile, about, works, lab, services } from './data.js'
 
 const ENDPOINT = import.meta.env.VITE_FORM_ENDPOINT || '/api/contact'
 const EMAIL = import.meta.env.VITE_CONTACT_EMAIL
@@ -14,6 +14,7 @@ const iconPaths = {
   code: <><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 4l-4 16"/></>,
   layers: <><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></>,
   menu: <><path d="M4 7h16M4 12h16M4 17h16"/></>,
+  compass: <><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></>,
 }
 function Icon({ name, size=18, className='' }) {
   return <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{iconPaths[name]}</svg>
@@ -35,13 +36,39 @@ const categories = [
   { id: 'web', label: 'Web' },
   { id: 'solution', label: 'Solution' },
 ]
-function Header() {
+// Cloudflare Pages serves index.html for unknown paths (no 404.html), so /profile works on reload.
+function usePath() {
+  const [path, setPath] = useState(() => window.location.pathname)
+  useEffect(() => {
+    const sync = () => setPath(window.location.pathname)
+    window.addEventListener('popstate', sync)
+    return () => window.removeEventListener('popstate', sync)
+  }, [])
+  return path
+}
+function navigate(e, href) {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+  e.preventDefault()
+  if (href !== window.location.pathname + window.location.hash) window.history.pushState(null, '', href)
+  window.dispatchEvent(new PopStateEvent('popstate'))
+  const id = href.split('#')[1]
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const target = id && document.getElementById(id)
+    if (target) target.scrollIntoView()
+    else window.scrollTo({ top: 0, behavior: 'instant' })
+  }))
+}
+function Link({ href, onClick, ...props }) {
+  return <a href={href} onClick={e => { onClick?.(e); navigate(e, href) }} {...props}/>
+}
+const navItems = [['/#work','Works'],['/#approach','Approach'],['/#playground','Playground'],['/profile','Profile'],['/#contact','Contact']]
+function Header({ path }) {
   const [menuOpen, setMenuOpen] = useState(false)
   return <header className="site-header">
-    <a className="brand" href="#top" aria-label="CC Digital Studio home"><span className="brand-mark">C.</span><span>CC<span className="brand-slash">/</span> DIGITAL STUDIO</span></a>
+    <Link className="brand" href="/" aria-label="CC Digital Studio home"><span className="brand-mark">C.</span><span>CC<span className="brand-slash">/</span> DIGITAL STUDIO</span></Link>
     <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation"><Icon name={menuOpen ? 'close' : 'menu'} /></button>
     <nav className={menuOpen ? 'nav is-open' : 'nav'}>
-      {[['#work','Works'],['#approach','Approach'],['#playground','Playground'],['#contact','Contact']].map(([href,label]) => <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}</a>)}
+      {navItems.map(([href,label]) => <Link key={href} href={href} aria-current={href === path ? 'page' : undefined} onClick={() => setMenuOpen(false)}>{label}</Link>)}
       <span className="availability"><i/> Open to opportunities</span>
     </nav>
   </header>
@@ -153,12 +180,73 @@ function ContactForm() {
     <div className="form-bottom"><button className="button button-dark" disabled={state==='sending'}>{state==='sending'?'Sending…':'Send a message'}<Icon name="arrowRight" size={17}/></button><span role="status">{state==='done'?'Message received — thank you.':state==='error'?'Form unavailable. Please use email instead.':''}</span></div>
   </form>
 }
+function ProfilePage() {
+  return <main id="top" className="profile-page">
+    <section className="profile-hero section-shell">
+      <div className="hero-topline"><span className="eyebrow"><i/> PROFILE / 關於 CC</span><span className="hero-coordinate">FROM IDEA TO LAUNCH</span></div>
+      <div className="profile-hero-main">
+        <div>
+          <p className="profile-roles-line">{about.roles.join(' · ')}</p>
+          <h1>From first idea<br/><em>to final launch</em><span className="lime-dot">.</span></h1>
+          <p className="profile-lead">{about.lead}</p>
+          <div className="hero-actions"><Link className="button button-dark" href="/#contact">和我聊聊你的專案 <Icon name="arrowRight" size={17}/></Link><Link className="text-link" href="/#work">看看作品 <Icon name="arrow" size={15}/></Link></div>
+        </div>
+        <aside className="profile-card" aria-label="Profile summary">
+          <div className="profile-card-top"><span className="profile-monogram">CC</span><span className="availability"><i/> Available</span></div>
+          <h2>CC</h2><p className="profile-card-title">{about.title}</p>
+          <dl>{about.facts.map(([k,v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+          <div className="profile-card-links">
+            {about.links.slice(0,2).map(l => <a key={l.label} href={l.href} target="_blank" rel="noreferrer">{l.label}<Icon name="arrow" size={12}/></a>)}
+            <Link href="/#contact">Contact<Icon name="arrow" size={12}/></Link>
+          </div>
+        </aside>
+      </div>
+    </section>
+    <section className="approach-section">
+      <div className="section-shell">
+        <div className="section-heading approach-heading"><div><span className="eyebrow">01 / WHAT I DO</span><h2>One person,<br/><em>four hats.</em></h2></div><p>設計師、規劃者、專案經理與專案設計——不同角色之間不用層層轉譯，想法到成品的距離就更短。</p></div>
+        <div className="approach-grid">{about.hats.map((h,i) => <Reveal key={h.title} className="approach-item"><span className="approach-number">0{i+1}</span><div className="approach-icon"><Icon name={h.icon} size={22}/></div><h3>{h.title}</h3><p>{h.desc}</p></Reveal>)}</div>
+      </div>
+    </section>
+    <section className="profile-section section-shell">
+      <div className="section-heading"><div><span className="eyebrow">02 / END TO END</span><h2>From consulting<br/><em>to execution.</em></h2></div><p>從第一次對話到正式上線，每個階段都有清楚的產出。你可以全程委託，也可以只找我負責其中一段。</p></div>
+      <ol className="process-list">{about.process.map((p,i) => <li key={p.phase} className="process-item"><span className="lab-number">0{i+1}</span><span className="process-phase">{p.phase}</span><div><h3>{p.title}</h3><p>{p.desc}</p></div></li>)}</ol>
+    </section>
+    <section className="profile-section profile-section-tight section-shell">
+      <div className="section-heading"><div><span className="eyebrow">03 / WAYS TO WORK</span><h2>Advise,<br/><em>or deliver.</em></h2></div><p>依你的團隊現況選擇合作方式；專案進行中也可以隨時調整。</p></div>
+      <div className="mode-grid">{about.modes.map(m => <article key={m.name} className={`mode-card mode-${m.name.toLowerCase()}`}><span className="eyebrow">{m.name}</span><h3>{m.title}</h3><p>{m.fit}</p><ul>{m.items.map(x => <li key={x}>{x}</li>)}</ul></article>)}</div>
+    </section>
+    <section className="profile-section profile-section-tight section-shell">
+      <div className="profile-split">
+        <div><span className="eyebrow">04 / TOOLKIT</span><h3 className="profile-subhead">常用的方法與工具</h3><div className="tag-list">{about.toolkit.map(t => <span key={t}>{t}</span>)}</div></div>
+        <div><span className="eyebrow">05 / FIND ME ONLINE</span><h3 className="profile-subhead">更多關於我</h3>
+          <div className="lab-list">{about.links.map((l,i) => <a className="lab-item" href={l.href} target="_blank" rel="noreferrer" key={l.label}><span className="lab-number">0{i+1}</span><div><h3>{l.label}</h3><p>{l.desc}</p></div><span className="lab-status">{l.href.replace(/^https?:\/\//,'')}</span><Icon name="arrow" size={19}/></a>)}</div>
+        </div>
+      </div>
+    </section>
+    <section className="contact-section"><div className="section-shell profile-cta">
+      <div className="contact-copy"><span className="eyebrow">06 / LET’S WORK TOGETHER</span><h2>Got a project?<br/><em>Let’s talk.</em></h2><p>不論是還在發想階段的點子，或是需要有人接手推進的專案，都歡迎留下需求，我會盡快回覆你。</p></div>
+      <Link className="button button-dark" href="/#contact">前往聯絡表單 <Icon name="arrowRight" size={17}/></Link>
+    </div></section>
+  </main>
+}
 export default function App() {
+  const path = usePath()
+  const isProfile = path.replace(/\/+$/, '') === '/profile'
+  useEffect(() => {
+    document.title = isProfile ? 'Profile — CC, Senior UI/UX Designer' : 'CC — Independent Digital Designer & Developer'
+  }, [isProfile])
+  return <>
+    <Header path={isProfile ? '/profile' : path}/>
+    {isProfile ? <ProfilePage/> : <HomePage/>}
+    <footer className="site-footer section-shell"><Link className="brand" href="/"><span className="brand-mark">C.</span><span>CC<span className="brand-slash">/</span> DIGITAL STUDIO</span></Link><span>DESIGNED & BUILT WITH INTENTION.</span><div>{profile.social.filter(s=>!s.href.includes('your-account')).map(s=><a key={s.label} href={s.href} target="_blank" rel="noreferrer">{s.label}<Icon name="arrow" size={12}/></a>)}<span>© {new Date().getFullYear()} CC</span></div></footer>
+  </>
+}
+function HomePage() {
   const [filter, setFilter] = useState('all')
   const [activeWork, setActiveWork] = useState(null)
   const filtered = useMemo(() => filter === 'all' ? works : works.filter(w => w.categories.includes(filter)), [filter])
   return <>
-    <Header/>
     <main id="top">
       <section className="hero section-shell">
         <div className="hero-topline"><span className="eyebrow"><i/> INDEPENDENT DESIGNER & DEVELOPER</span><span className="hero-coordinate">25°02' N / 121°30' E</span></div>
@@ -200,7 +288,6 @@ export default function App() {
         <ContactForm/>
       </div></section>
     </main>
-    <footer className="site-footer section-shell"><a className="brand" href="#top"><span className="brand-mark">C.</span><span>CC<span className="brand-slash">/</span> DIGITAL STUDIO</span></a><span>DESIGNED & BUILT WITH INTENTION.</span><div>{profile.social.filter(s=>!s.href.includes('your-account')).map(s=><a key={s.label} href={s.href} target="_blank" rel="noreferrer">{s.label}<Icon name="arrow" size={12}/></a>)}<span>© {new Date().getFullYear()} CC</span></div></footer>
     <ProjectDialog work={activeWork} onClose={()=>setActiveWork(null)}/>
   </>
 }

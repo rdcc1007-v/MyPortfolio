@@ -14,6 +14,42 @@ export const profile = {
   ],
 }
 
+// Profile page (/profile) copy; links render in the profile card and the "Find me online" list.
+export const about = {
+  title: 'Senior UI/UX Designer',
+  roles: ['SR. UI/UX DESIGNER', 'PLANNER', 'PM', 'PROJECT DESIGN'],
+  lead: '我是 CC，一名資深 UI/UX 設計師。比起只交付漂亮的畫面，我更在意一個產品能不能被好好做完、被真正用好。從發想、規劃、專案管理到設計落地，我可以陪你走完整段路——需要方向時，我是顧問；需要人把事做完時，我捲起袖子執行。',
+  facts: [
+    ['Role', 'Senior UI/UX Designer'],
+    ['Also', 'Planner · PM · Project Design'],
+    ['Based', 'Taiwan'],
+    ['Status', 'Open to opportunities'],
+  ],
+  links: [
+    { label: 'GitHub', desc: '程式碼、實驗與開源專案', href: 'https://github.com/rdcc1007-v' },
+    { label: 'Website', desc: 'CC Digital Studio 作品集官網', href: 'https://cclee-portfolio.pages.dev' },
+    { label: 'LinkedIn', desc: '經歷與職涯紀錄', href: 'https://tw.linkedin.com/in/cc-li-516631119' },
+  ],
+  hats: [
+    { title: 'UI / UX Designer', icon: 'grid', desc: '使用者研究、資訊架構、流程與 Wireframe、視覺與設計系統。讓產品好看，更重要的是好用、好維護。' },
+    { title: 'Planner', icon: 'sparkle', desc: '把模糊的想法變成清楚的藍圖：釐清目標與受眾、排定功能優先順序、定義 MVP 與上線路徑。' },
+    { title: 'Project Manager', icon: 'layers', desc: '掌握時程、範圍與資源。拆解任務、串起設計與工程、管理風險與溝通，讓專案穩定交付。' },
+    { title: 'Project Design', icon: 'compass', desc: '設計「專案本身」：合作流程、交付物與驗收標準，讓每個角色都清楚下一步是什麼。' },
+  ],
+  process: [
+    { phase: 'Discover', title: '發想與診斷', desc: '訪談、現況盤點與競品觀察，先找到真正要解決的問題，而不是急著畫畫面。' },
+    { phase: 'Plan', title: '規劃與提案', desc: '產品藍圖、功能範圍、時程與預算建議，讓決策有依據、團隊有共識。' },
+    { phase: 'Design', title: '設計與原型', desc: '使用流程、Wireframe、高保真介面與可互動原型，在投入開發前先驗證。' },
+    { phase: 'Build', title: '協作與執行', desc: '與工程團隊緊密協作，或親自完成前端實作，確保設計被如實落地。' },
+    { phase: 'Launch', title: '上線與優化', desc: '驗收、上線、觀察數據與使用回饋，提出下一輪迭代的建議。' },
+  ],
+  modes: [
+    { name: 'Advisory', title: '顧問模式', fit: '適合已有團隊，需要專業方向與第二意見的你。', items: ['產品與 UX 健檢', '需求梳理與規格建議', '設計審查與改善方向', '團隊協作流程建議'] },
+    { name: 'Execution', title: '執行模式', fit: '適合需要有人把事情從頭做到完的你。', items: ['從規劃到設計一手包辦', '專案推進與進度管理', '設計與前端實作落地', '單一窗口，負責到底'] },
+  ],
+  toolkit: ['User Research', 'Information Architecture', 'User Flow', 'Wireframing', 'Prototyping', 'Design System', 'Figma', 'Product Planning', 'Project Management', 'Frontend (React / Vite)', 'AI-assisted Workflow'],
+}
+
 export const works = [
   {
     id: 'dream-diary', title: '夢境日記 Dream Diary', role: '把夢記下來，醒來再慢慢讀懂它。',
