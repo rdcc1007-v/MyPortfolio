@@ -53,6 +53,7 @@ export const about = {
 export const works = [
   {
     id: 'dream-diary', title: '夢境日記 Dream Diary', role: '把夢記下來，醒來再慢慢讀懂它。',
+    serviceLabel: '形象官網 + App', planId: 'responsive',
     summary: 'Android App 已於 Google Play 上架，另有官網與網頁版。',
     categories: ['app', 'web'], tags: ['Android', 'Web'], status: 'Live on Play',
     visual: 'dream', short: 'DREAM DIARY', visualLabel: 'DREAM JOURNAL', visualTitle: 'Dream Diary',
@@ -67,6 +68,7 @@ export const works = [
   },
   {
     id: 'readhere', title: '「讀到這裡」Readhere', role: '讀書的時候，把那一句話留下來。',
+    serviceLabel: '形象官網 + Web App', planId: 'multi-page',
     summary: 'Android App 已於 Google Play 上架，另有官網與網頁版。',
     categories: ['app', 'web'], tags: ['Android', 'Web'], status: 'Live on Play',
     visual: 'read', short: 'READHERE', visualLabel: 'READING COMPANION', visualTitle: 'Readhere',
@@ -81,6 +83,7 @@ export const works = [
   },
   {
     id: 'itally', title: 'iTally 智慧記帳', role: '記帳不用很厲害，每天記一點就好。',
+    serviceLabel: '帳號系統、資料庫、後台', planId: 'fullstack',
     summary: '雲端版記帳軟體，已上線。',
     categories: ['web', 'solution'], tags: ['Web', 'Cloud'], status: 'Live',
     visual: 'tally', short: 'iTALLY', visualLabel: 'SMART FINANCE', visualTitle: 'iTally',
@@ -90,6 +93,7 @@ export const works = [
   },
   {
     id: '2s-app', title: '2s-App', role: '時時問候情侶間的悄悄話，關於我們才有的密語。',
+    serviceLabel: '會員同步', planId: 'fullstack',
     summary: '網頁版。',
     categories: ['web'], tags: ['Web'], status: 'Live',
     visual: 'couple', short: '2S APP', visualLabel: 'SHARED MOMENTS', visualTitle: '2s-App',
@@ -99,6 +103,7 @@ export const works = [
   },
   {
     id: 'inote', title: 'iNote', role: '想法很多，先記下來再說。',
+    serviceLabel: '雲端同步筆記', planId: 'fullstack',
     summary: '筆記軟體，網頁版。',
     categories: ['web'], tags: ['Web', 'Notes'], status: 'Live',
     visual: 'note', short: 'iNOTE', visualLabel: 'THOUGHTS & NOTES', visualTitle: 'iNote',
@@ -108,6 +113,7 @@ export const works = [
   },
   {
     id: 'ifit', title: 'iFit', role: '吃什麼、重多少，慢慢看見變化。',
+    serviceLabel: '飲食紀錄、食物資料庫', planId: 'fullstack',
     summary: '熱量紀錄軟體，網頁版。',
     categories: ['web'], tags: ['Web', 'Health'], status: 'Live',
     visual: 'fit', short: 'iFIT', visualLabel: 'DAILY WELLNESS', visualTitle: 'iFit',
@@ -117,6 +123,7 @@ export const works = [
   },
   {
     id: 'nous', title: 'NOUS', role: '推開五扇門，看看今天的自己最需要什麼。',
+    serviceLabel: '互動測驗遊戲', planId: 'multi-page',
     summary: '內在探索遊戲，已上線。',
     categories: ['web'], tags: ['Web', 'Game'], status: 'Live',
     visual: 'nous', short: 'NOÛS', visualLabel: 'INNER EXPLORATION', visualTitle: 'NOÛS',
@@ -127,9 +134,7 @@ export const works = [
 ]
 
 export const lab = [
-  { title: '今天吃什麼 What2Eat', desc: '不知道吃什麼，就讓轉盤決定。低壓力的決策小工具原型。', status: 'Prototype', href: 'https://what2eat-web.pages.dev/' },
-  { title: '我們的語言 UnMe', desc: '和喜歡的人，同步聽同一首歌。', status: 'Login required', href: 'https://unme-app.pages.dev/' },
-  { title: 'Potti – My Little Garden', desc: '種花養成遊戲，種下一棵種子，你的小花園，每天都在等你。「Potti Up. Bloom On!」', status: 'Live', href: 'https://potti.pages.dev/' },
+  { title: '今天吃什麼 What2Eat', desc: '不知道吃什麼，就讓轉盤決定。低壓力的決策小工具原型。', status: 'Prototype', href: 'https://what2eat-web.pages.dev/', serviceLabel: '一頁式工具型網站', planId: 'one-page' },
+  { title: '我們的語言 UnMe', desc: '和喜歡的人，同步聽同一首歌。', status: 'Login required', href: 'https://unme-app.pages.dev/', serviceLabel: '即時互動', planId: 'fullstack' },
+  { title: 'Potti – My Little Garden', desc: '種花養成遊戲，種下一棵種子，你的小花園，每天都在等你。「Potti Up. Bloom On!」', status: 'Live', href: 'https://potti.pages.dev/', serviceLabel: '遊戲化互動', planId: 'multi-page' },
 ]
-
-export const services = ['前端網頁設計', '網站建置諮詢顧問', 'AI 諮詢顧問', '客製化軟體開發']

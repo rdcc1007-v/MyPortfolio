@@ -1,8 +1,10 @@
 // Contact form posts to the site's own /api/contact (VITE_FORM_ENDPOINT build override)
 import { useEffect, useMemo, useState } from 'react'
-import { profile, about, works, lab, services } from './data.js'
+import { profile, about, works, lab } from './data.js'
+import { planInquiryMap, worksBridgeCopy } from './data/services-plans.js'
+import InquiryForm from './components/InquiryForm.jsx'
+import ServicesSection from './components/ServicesSection.jsx'
 
-const ENDPOINT = import.meta.env.VITE_FORM_ENDPOINT || '/api/contact'
 const EMAIL = import.meta.env.VITE_CONTACT_EMAIL
 
 const iconPaths = {
@@ -61,7 +63,7 @@ function navigate(e, href) {
 function Link({ href, onClick, ...props }) {
   return <a href={href} onClick={e => { onClick?.(e); navigate(e, href) }} {...props}/>
 }
-const navItems = [['/#work','Works'],['/#approach','Approach'],['/#playground','Playground'],['/profile','Profile'],['/#contact','Contact']]
+const navItems = [['/#work','Works'],['/#approach','Approach'],['/#playground','Playground'],['/#services','Services'],['/profile','Profile'],['/#contact','Contact']]
 function Header({ path }) {
   const [menuOpen, setMenuOpen] = useState(false)
   return <header className="site-header">
@@ -90,7 +92,7 @@ function ProjectVisual({ work }) {
     <span className="visual-corner"><Icon name="arrow" size={18}/></span>
   </div>
 }
-function WorkCard({ work, onOpen }) {
+function WorkCard({ work, onOpen, onPlanTag }) {
   return <article className="work-card">
     <button className="work-card-button" onClick={() => onOpen(work)} aria-label={`View ${work.title} project details`}>
       <ProjectVisual work={work}/>
@@ -99,6 +101,11 @@ function WorkCard({ work, onOpen }) {
         <span className="card-arrow"><Icon name="arrow" size={19}/></span>
       </div>
     </button>
+    {work.planId && work.serviceLabel && (
+      <button type="button" className="work-service-tag" onClick={() => onPlanTag(work.planId)}>
+        {work.serviceLabel}<Icon name="arrow" size={11}/>
+      </button>
+    )}
     {work.links?.length > 0 && (
       <div className="work-card-links">
         {work.links.map(link => (
@@ -139,46 +146,9 @@ function ProjectDialog({ work, onClose }) {
     </section>
   </div>
 }
-function ContactForm() {
-  const [state, setState] = useState('idle')
-  const submit = async e => {
-    e.preventDefault()
-    const form = e.currentTarget, data = new FormData(form)
-    if (data.get('_gotcha')) return
-    if (!ENDPOINT) { setState('error'); return }
-    setState('sending')
-    try {
-      const payload = {
-        name: String(data.get('name') || '').trim(),
-        email: String(data.get('email') || '').trim(),
-        service: String(data.get('service') || '').trim(),
-        message: String(data.get('message') || '').trim(),
-        gotcha: String(data.get('_gotcha') || ''),
-        _subject: `【My Portfolio 洽詢】${String(data.get('service') || '一般')} · ${String(data.get('name') || '').trim()}`,
-        _replyto: String(data.get('email') || '').trim(),
-        _template: 'table',
-        _captcha: 'false',
-      }
-      const res = await fetch(ENDPOINT, {
-        method: 'POST',
-        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      })
-      if (!res.ok) throw new Error()
-      const body = await res.json().catch(() => ({}))
-      if (body && (body.success === 'false' || body.success === false || body.ok === false)) throw new Error()
-      form.reset(); setState('done')
-    } catch { setState('error') }
-  }
-  return <form className="contact-form" onSubmit={submit}>
-    <input className="honeypot" name="_gotcha" tabIndex="-1" autoComplete="off"/>
-    <input type="hidden" name="_subject" value="Portfolio contact"/>
-    <label>Name<input name="name" required placeholder="Your name"/></label>
-    <label>Email<input name="email" type="email" required placeholder="you@example.com"/></label>
-    <fieldset><legend>What would you like to talk about?</legend><div className="service-options">{services.map((service,i)=><label key={service}><input type="radio" name="service" value={service} required={i===0}/><span>{service}</span></label>)}</div></fieldset>
-    <label>Message<textarea name="message" rows="4" required placeholder="Tell me a little about your idea…"/></label>
-    <div className="form-bottom"><button className="button button-dark" disabled={state==='sending'}>{state==='sending'?'Sending…':'Send a message'}<Icon name="arrowRight" size={17}/></button><span role="status">{state==='done'?'Message received — thank you.':state==='error'?'Form unavailable. Please use email instead.':''}</span></div>
-  </form>
+function scrollToServicePlan(planId) {
+  const target = document.getElementById(`plan-${planId}`) || document.getElementById('services')
+  target?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 function ProfilePage() {
   return <main id="top" className="profile-page">
@@ -245,7 +215,14 @@ export default function App() {
 function HomePage() {
   const [filter, setFilter] = useState('all')
   const [activeWork, setActiveWork] = useState(null)
+  const [inquiryPreset, setInquiryPreset] = useState(null)
   const filtered = useMemo(() => filter === 'all' ? works : works.filter(w => w.categories.includes(filter)), [filter])
+  const inquireFromPlan = planId => {
+    const service = planInquiryMap[planId]
+    if (!service) return
+    setInquiryPreset({ service, key: Date.now() })
+    document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
   return <>
     <main id="top">
       <section className="hero section-shell">
@@ -255,7 +232,8 @@ function HomePage() {
             <p className="hero-pretitle">THINK / DESIGN / BUILD</p>
             <h1>Ideas into<br/><em>digital</em> reality<span className="lime-dot">.</span></h1>
             <p className="hero-description">{profile.tagline || 'I turn thoughtful ideas into useful, considered digital products — from the first sketch to the final line of code.'}</p>
-            <div className="hero-actions"><a className="button button-dark" href="#work">Explore selected work <Icon name="arrowRight" size={17}/></a><a className="text-link" href="#contact">Let’s talk <Icon name="arrow" size={15}/></a></div>
+            <p className="hero-service-line">為個人品牌與中小商家打造獨立官網。</p>
+            <div className="hero-actions"><a className="button button-dark" href="#work">Explore selected work <Icon name="arrowRight" size={17}/></a><a className="text-link" href="#contact">Let’s talk <Icon name="arrow" size={15}/></a><a className="text-link" href="#services">查看服務與方案 <Icon name="arrow" size={15}/></a></div>
           </div>
           <div className="hero-art" aria-label="Abstract graphic representing design and code">
             <div className="art-ring ring-a"/><div className="art-ring ring-b"/><div className="art-ring ring-c"/>
@@ -269,7 +247,7 @@ function HomePage() {
       <section className="work-section section-shell" id="work">
         <div className="section-heading"><div><span className="eyebrow">01 / SELECTED WORK</span><h2>Things I’ve<br/><em>made real.</em></h2></div><p>A collection of digital products, interfaces and systems — each shaped from a question into something people can use.</p></div>
         <div className="filter-row" role="group" aria-label="Filter projects">{categories.map(c=><button key={c.id} className={filter===c.id?'filter active':'filter'} onClick={()=>setFilter(c.id)}>{c.label}<span>{c.id==='all'?works.length:works.filter(w=>w.categories.includes(c.id)).length.toString().padStart(2,'0')}</span></button>)}</div>
-        <div className="work-grid">{filtered.map((work,i)=><Reveal key={work.id} className={`work-reveal reveal-delay-${i%3}`}><WorkCard work={work} onOpen={setActiveWork}/></Reveal>)}</div>
+        <div className="work-grid">{filtered.map((work,i)=><Reveal key={work.id} className={`work-reveal reveal-delay-${i%3}`}><WorkCard work={work} onOpen={setActiveWork} onPlanTag={scrollToServicePlan}/></Reveal>)}</div>
       </section>
       <section className="approach-section" id="approach">
         <div className="section-shell approach-inner">
@@ -281,11 +259,19 @@ function HomePage() {
       </section>
       <section className="playground-section section-shell" id="playground">
         <div className="section-heading"><div><span className="eyebrow">03 / PLAYGROUND</span><h2>Curiosity in<br/><em>progress.</em></h2></div><p>Small experiments, prototypes and ideas that deserve a place to grow.</p></div>
-        <div className="lab-list">{lab.map((item,i)=><a className="lab-item" href={item.href} target="_blank" rel="noreferrer" key={item.title}><span className="lab-number">0{i+1}</span><div><h3>{item.title}</h3><p>{item.desc}</p></div><span className="lab-status">{item.status}</span><Icon name="arrow" size={19}/></a>)}</div>
+        <div className="lab-list">{lab.map((item,i)=><div className="lab-row" key={item.title}>
+          <a className="lab-item" href={item.href} target="_blank" rel="noreferrer"><span className="lab-number">0{i+1}</span><div><h3>{item.title}</h3><p>{item.desc}</p></div><span className="lab-status">{item.status}</span><Icon name="arrow" size={19}/></a>
+          {item.planId && item.serviceLabel && <button type="button" className="work-service-tag lab-service-tag" onClick={() => scrollToServicePlan(item.planId)}>{item.serviceLabel}<Icon name="arrow" size={11}/></button>}
+        </div>)}</div>
       </section>
+      <section className="works-bridge section-shell" aria-label="Works to services">
+        <p>{worksBridgeCopy.lead}</p>
+        <p>{worksBridgeCopy.close}</p>
+      </section>
+      <ServicesSection onInquire={inquireFromPlan}/>
       <section className="contact-section" id="contact"><div className="section-shell contact-inner">
-        <div className="contact-copy"><span className="eyebrow">04 / MAKE SOMETHING MATTER</span><h2>Have an idea?<br/><em>Let’s make it real.</em></h2><p>Have a product in mind, a problem to untangle, or simply want to exchange ideas? I’d love to hear about it.</p>{EMAIL&&<a className="contact-email" href={`mailto:${EMAIL}`}>{EMAIL}<Icon name="arrow" size={16}/></a>}</div>
-        <ContactForm/>
+        <div className="contact-copy"><span className="eyebrow">05 / MAKE SOMETHING MATTER</span><h2>Have an idea?<br/><em>Let’s make it real.</em></h2><p>留下需求評估，我會先閱讀你的目標與時程，再於 24 小時內透過 LINE 或 Email 回覆你。</p>{EMAIL&&<a className="contact-email" href={`mailto:${EMAIL}`}>{EMAIL}<Icon name="arrow" size={16}/></a>}</div>
+        <InquiryForm preset={inquiryPreset}/>
       </div></section>
     </main>
     <ProjectDialog work={activeWork} onClose={()=>setActiveWork(null)}/>

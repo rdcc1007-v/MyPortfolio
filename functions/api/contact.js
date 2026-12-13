@@ -18,7 +18,31 @@ function isEmail(value) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
 }
 
-async function sendWithResend(env, { name, email, service, message }) {
+function formatPurposes(purposes) {
+  if (Array.isArray(purposes)) return purposes.filter(Boolean).join('、') || '（未填）'
+  const s = String(purposes || '').trim()
+  return s || '（未填）'
+}
+
+function buildInquiryText(fields) {
+  return [
+    `稱呼／品牌：${fields.name}`,
+    `聯絡方式：${fields.contact}`,
+    `想諮詢的方案：${fields.service || '（未選）'}`,
+    `網站主要目的：${formatPurposes(fields.purposes)}`,
+    `素材準備進度：${fields.materialProgress || '（未填）'}`,
+    `預計上線時間：${fields.timeline || '（未填）'}`,
+    '',
+    '需求說明：',
+    fields.message,
+    '',
+    '補充說明：',
+    fields.notes || '（無）',
+  ].join('\n')
+}
+
+async function sendWithResend(env, fields) {
+  const replyTo = isEmail(fields.contact) ? fields.contact : undefined
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
@@ -28,16 +52,9 @@ async function sendWithResend(env, { name, email, service, message }) {
     body: JSON.stringify({
       from: 'CC Portfolio <noreply@cclee-studio.com>',
       to: [env.CONTACT_EMAIL],
-      reply_to: email,
-      subject: `【My Portfolio 洽詢】${service || '一般'} · ${name}`,
-      text: [
-        `稱呼：${name}`,
-        `來信：${email}`,
-        `服務：${service || '（未選）'}`,
-        '',
-        '需求說明：',
-        message,
-      ].join('\n'),
+      ...(replyTo ? { reply_to: replyTo } : {}),
+      subject: `【My Portfolio 需求評估】${fields.service || '一般'} · ${fields.name}`,
+      text: buildInquiryText(fields),
     }),
   })
   if (!res.ok) {
@@ -46,7 +63,9 @@ async function sendWithResend(env, { name, email, service, message }) {
   }
 }
 
-async function sendWithFormSubmit(env, { name, email, service, message }) {
+async function sendWithFormSubmit(env, fields) {
+  const { name, contact, service, message, purposes, materialProgress, timeline, notes } = fields
+  const email = isEmail(contact) ? contact : env.CONTACT_EMAIL
   const res = await fetch(
     `https://formsubmit.co/ajax/${encodeURIComponent(env.CONTACT_EMAIL)}`,
     {
@@ -60,10 +79,15 @@ async function sendWithFormSubmit(env, { name, email, service, message }) {
       body: JSON.stringify({
         name,
         email,
+        contact,
         service,
+        purposes: formatPurposes(purposes),
+        materialProgress,
+        timeline,
+        notes,
         message,
-        _subject: `【My Portfolio 洽詢】${service || '一般'} · ${name}`,
-        _replyto: email,
+        _subject: `【My Portfolio 需求評估】${service || '一般'} · ${name}`,
+        _replyto: isEmail(contact) ? contact : undefined,
         _template: 'table',
         _captcha: 'false',
       }),
@@ -86,11 +110,15 @@ export async function onRequestPost({ request, env }) {
   if (payload?.gotcha) return json({ ok: true })
 
   const name = String(payload?.name || '').trim()
-  const email = String(payload?.email || '').trim()
+  const contact = String(payload?.contact || payload?.email || '').trim()
   const service = String(payload?.service || '').trim()
   const message = String(payload?.message || '').trim()
+  const materialProgress = String(payload?.materialProgress || '').trim()
+  const timeline = String(payload?.timeline || '').trim()
+  const notes = String(payload?.notes || '').trim()
+  const purposes = payload?.purposes
 
-  if (!name || !isEmail(email) || !message) {
+  if (!name || !contact || !service || !message) {
     return json({ error: 'invalid_fields' }, 400)
   }
   if (!env.CONTACT_EMAIL) {
@@ -98,7 +126,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   try {
-    const fields = { name, email, service, message }
+    const fields = { name, contact, service, message, purposes, materialProgress, timeline, notes }
     if (env.RESEND_API_KEY) await sendWithResend(env, fields)
     else await sendWithFormSubmit(env, fields)
     return json({ ok: true })

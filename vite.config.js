@@ -24,15 +24,25 @@ function isEmail(value) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
 }
 
+function formatPurposes(purposes) {
+  if (Array.isArray(purposes)) return purposes.filter(Boolean).join('、') || '（未填）'
+  const s = String(purposes || '').trim()
+  return s || '（未填）'
+}
+
 async function forwardContact(payload, env) {
   if (payload?.gotcha) return { status: 200, json: { ok: true } }
 
   const name = String(payload?.name || '').trim()
-  const email = String(payload?.email || '').trim()
+  const contact = String(payload?.contact || payload?.email || '').trim()
   const service = String(payload?.service || '').trim()
   const message = String(payload?.message || '').trim()
+  const materialProgress = String(payload?.materialProgress || '').trim()
+  const timeline = String(payload?.timeline || '').trim()
+  const notes = String(payload?.notes || '').trim()
+  const purposes = payload?.purposes
 
-  if (!name || !isEmail(email) || !message) {
+  if (!name || !contact || !service || !message) {
     return { status: 400, json: { error: 'invalid_fields' } }
   }
   if (!env.CONTACT_EMAIL) {
@@ -49,11 +59,16 @@ async function forwardContact(payload, env) {
       },
       body: JSON.stringify({
         name,
-        email,
+        email: isEmail(contact) ? contact : env.CONTACT_EMAIL,
+        contact,
         service,
+        purposes: formatPurposes(purposes),
+        materialProgress,
+        timeline,
+        notes,
         message,
-        _subject: `【My Portfolio 洽詢】${service || '一般'} · ${name}`,
-        _replyto: email,
+        _subject: `【My Portfolio 需求評估】${service || '一般'} · ${name}`,
+        _replyto: isEmail(contact) ? contact : undefined,
         _template: 'table',
         _captcha: 'false',
       }),
